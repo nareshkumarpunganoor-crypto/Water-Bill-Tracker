@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Water Bill Tracker – Manage, calculate, and export water billing records for all your customers in one elegant dashboard." />
+  <title>WaterTrack | Smart Billing Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Mobile overlay -->
+  <div class="mob-overlay" id="mobOverlay" onclick="closeSidebar()"></div>
+
+  <!-- ═══════════════ SIDEBAR ═══════════════ -->
+  <aside class="sidebar" id="sidebar">
+
+    <div class="sb-brand">
+      <div class="sb-logo-wrap">
+        <svg class="sb-drop" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2c-5.33 4.55-8 8.48-8 11.8 0 4.98 3.8 8.2 8 8.2s8-3.22 8-8.2c0-3.32-2.67-7.25-8-11.8z"/>
+        </svg>
+        <div class="sb-logo-ring"></div>
+      </div>
+      <div class="sb-brand-text">
+        <span class="sb-name">WaterTrack</span>
+        <span class="sb-sub">Smart Billing v2</span>
+      </div>
+      <button class="sb-close" onclick="closeSidebar()" aria-label="Close sidebar">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="sb-divider"></div>
+
+    <nav class="sb-nav">
+      <p class="sb-section-label">MAIN MENU</p>
+
+      <button class="sb-item active" id="navDashboard" onclick="showSection('dashboard')">
+        <span class="sb-item-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>
+          </svg>
+        </span>
+        <span class="sb-item-label">Dashboard</span>
+        <span class="sb-item-pill" id="sbDashPill"></span>
+        <span class="sb-item-bar"></span>
+      </button>
+
+      <button class="sb-item" id="navBills" onclick="showSection('bills')">
+        <span class="sb-item-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+          </svg>
+        </span>
+        <span class="sb-item-label">All Bills</span>
+        <span class="sb-item-count" id="navBillCount">0</span>
+        <span class="sb-item-bar"></span>
+      </button>
+
+      <button class="sb-item sb-item-add" id="navAdd" onclick="showSection('add')">
+        <span class="sb-item-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+          </svg>
+        </span>
+        <span class="sb-item-label">Add New Bill</span>
+        <span class="sb-item-bar"></span>
+      </button>
+    </nav>
+
+    <div class="sb-spacer"></div>
+
+    <!-- Sidebar quick stats -->
+    <div class="sb-quick-stats">
+      <p class="sb-section-label">QUICK STATS</p>
+      <div class="sb-qs-card">
+        <div class="sb-qs-row">
+          <div class="sb-qs-dot violet"></div>
+          <span class="sb-qs-label">Customers</span>
+          <strong class="sb-qs-val" id="sbTotalCustomers">0</strong>
+        </div>
+        <div class="sb-qs-row">
+          <div class="sb-qs-dot cyan"></div>
+          <span class="sb-qs-label">Total Usage</span>
+          <strong class="sb-qs-val" id="sbTotalUsage">0 L</strong>
+        </div>
+        <div class="sb-qs-row">
+          <div class="sb-qs-dot emerald"></div>
+          <span class="sb-qs-label">Revenue</span>
+          <strong class="sb-qs-val" id="sbRevenue">₹0</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="sb-footer-tag">
+      <span>💧</span> WaterTrack &copy; 2026
+    </div>
+  </aside>
+
+  <!-- ═══════════════ APP BODY ═══════════════ -->
+  <div class="app-body">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <button class="topbar-ham" onclick="openSidebar()" aria-label="Open menu">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>
+        </svg>
+      </button>
+      <div class="topbar-crumb">
+        <span class="topbar-crumb-icon">💧</span>
+        <span id="topbarSection">Dashboard</span>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-dt" id="topbarDatetime"></div>
+        <div class="topbar-ava">WB</div>
+      </div>
+    </header>
+
+    <!-- ─── CONTENT ─── -->
+    <main class="content-area">
+
+      <!-- ══════ DASHBOARD ══════ -->
+      <section id="section-dashboard" class="section active">
+        <div class="ph">
+          <div>
+            <h2 class="ph-title">Overview</h2>
+            <p class="ph-sub">Your billing snapshot at a glance</p>
+          </div>
+          <button class="btn btn-primary" onclick="showSection('add')">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+            New Bill
+          </button>
+        </div>
+
+        <div class="stats-grid">
+          <!-- Card 1 -->
+          <div class="sc sc-violet">
+            <div class="sc-inner">
+              <div class="sc-icon-wrap">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+                </svg>
+              </div>
+              <div class="sc-lbl">Total Customers</div>
+              <div class="sc-val" id="totalCustomers">0</div>
+              <div class="sc-foot">Billed accounts</div>
+            </div>
+            <div class="sc-ghost-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="sc sc-cyan">
+            <div class="sc-inner">
+              <div class="sc-icon-wrap">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2c-5.33 4.55-8 8.48-8 11.8 0 4.98 3.8 8.2 8 8.2s8-3.22 8-8.2c0-3.32-2.67-7.25-8-11.8z"/>
+                </svg>
+              </div>
+              <div class="sc-lbl">Water Consumed</div>
+              <div class="sc-val" id="totalUsage">0 L</div>
+              <div class="sc-foot">Total liters billed</div>
+            </div>
+            <div class="sc-ghost-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2c-5.33 4.55-8 8.48-8 11.8 0 4.98 3.8 8.2 8 8.2s8-3.22 8-8.2c0-3.32-2.67-7.25-8-11.8z"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="sc sc-emerald">
+            <div class="sc-inner">
+              <div class="sc-icon-wrap">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/>
+                </svg>
+              </div>
+              <div class="sc-lbl">Total Revenue</div>
+              <div class="sc-val" id="totalRevenue">₹0.00</div>
+              <div class="sc-foot">Amount collected</div>
+            </div>
+            <div class="sc-ghost-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Card 4 -->
+          <div class="sc sc-amber">
+            <div class="sc-inner">
+              <div class="sc-icon-wrap">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+                </svg>
+              </div>
+              <div class="sc-lbl">Average Bill</div>
+              <div class="sc-val" id="avgBill">₹0.00</div>
+              <div class="sc-foot">Per customer</div>
+            </div>
+            <div class="sc-ghost-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Bills table -->
+        <div class="panel mt-28">
+          <div class="panel-hd">
+            <div>
+              <h3 class="panel-title">Recent Bills</h3>
+              <p class="panel-sub">Last 5 billing entries</p>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="showSection('bills')">View All →</button>
+          </div>
+          <div class="tbl-scroll">
+            <table class="dt" id="recentBillsTable">
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Consumer ID</th>
+                  <th>Usage</th>
+                  <th>Rate</th>
+                  <th>Total Bill</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="recentBillsBody"></tbody>
+            </table>
+            <div class="empty-state" id="recentEmpty">
+              <div class="es-emoji">💧</div>
+              <p>No bills recorded yet.</p>
+              <button class="btn btn-primary mt-12" onclick="showSection('add')">+ Add First Bill</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════ ALL BILLS ══════ -->
+      <section id="section-bills" class="section">
+        <div class="ph">
+          <div>
+            <h2 class="ph-title">All Bills</h2>
+            <p class="ph-sub">Manage and export all billing records</p>
+          </div>
+          <div class="ph-actions">
+            <div class="search-box">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+              </svg>
+              <input type="text" id="searchInput" placeholder="Search by name or ID…" oninput="filterBills()" />
+            </div>
+            <button class="btn btn-primary" onclick="showSection('add')">+ Add Bill</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="tbl-scroll">
+            <table class="dt" id="allBillsTable">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Customer</th>
+                  <th>Consumer ID</th>
+                  <th>Usage (L)</th>
+                  <th>Rate (₹/L)</th>
+                  <th>Total Bill</th>
+                  <th>Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="allBillsBody"></tbody>
+            </table>
+            <div class="empty-state" id="allEmpty">
+              <div class="es-emoji">📋</div>
+              <p>No bills found.</p>
+              <button class="btn btn-primary mt-12" onclick="showSection('add')">+ Add Bill</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════ ADD BILL ══════ -->
+      <section id="section-add" class="section">
+        <div class="ph">
+          <div>
+            <h2 class="ph-title" id="formPageTitle">Add New Bill</h2>
+            <p class="ph-sub">Fill in the details to generate a water bill</p>
+          </div>
+        </div>
+
+        <div class="form-layout">
+          <!-- Form Panel -->
+          <div class="panel form-panel">
+            <div class="panel-hd">
+              <div>
+                <h3 class="panel-title">Bill Information</h3>
+                <p class="panel-sub">All fields marked <span style="color:var(--rose)">*</span> are required</p>
+              </div>
+            </div>
+            <form id="billForm" novalidate onsubmit="handleFormSubmit(event)" class="bill-form">
+
+              <div class="fg-row">
+                <div class="fg">
+                  <label for="customerName">Customer Name <span class="req">*</span></label>
+                  <input type="text" id="customerName" placeholder="e.g. Ravi Kumar" autocomplete="off" oninput="livePreview()" />
+                  <span class="ferr" id="errName"></span>
+                </div>
+                <div class="fg">
+                  <label for="customerId">
+                    Consumer ID <span class="req">*</span>
+                    <span class="auto-badge">AUTO</span>
+                  </label>
+                  <input type="text" id="customerId" placeholder="Auto-generated" autocomplete="off" oninput="livePreview()" />
+                  <span class="ferr" id="errId"></span>
+                </div>
+              </div>
+
+              <div class="fg-row">
+                <div class="fg">
+                  <label for="waterUsage">Water Usage (Liters) <span class="req">*</span></label>
+                  <div class="iu-wrap">
+                    <input type="number" id="waterUsage" placeholder="0" min="0" step="0.01" oninput="calculateBill();livePreview()" />
+                    <span class="iu-badge">L</span>
+                  </div>
+                  <span class="ferr" id="errUsage"></span>
+                </div>
+                <div class="fg">
+                  <label for="ratePerLiter">Rate per Liter (₹) <span class="req">*</span></label>
+                  <div class="iu-wrap">
+                    <input type="number" id="ratePerLiter" placeholder="0.00" min="0" step="0.01" oninput="calculateBill();livePreview()" />
+                    <span class="iu-badge">₹/L</span>
+                  </div>
+                  <span class="ferr" id="errRate"></span>
+                </div>
+              </div>
+
+              <div class="fg-row">
+                <div class="fg">
+                  <label for="billingDate">Billing Date <span class="req">*</span></label>
+                  <input type="date" id="billingDate" oninput="livePreview()" />
+                  <span class="ferr" id="errDate"></span>
+                </div>
+                <div class="fg">
+                  <label>Calculated Total</label>
+                  <div class="calc-total-box" id="totalDisplay">₹ 0.00</div>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="button" class="btn btn-ghost" onclick="resetForm()">Clear Form</button>
+                <button type="submit" class="btn btn-primary" id="submitBtn">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/>
+                  </svg>
+                  Save Bill
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Preview Panel -->
+          <div class="panel preview-panel" id="previewCard">
+            <div class="pv-watermark">PREVIEW</div>
+            <div class="pv-top">
+              <div class="pv-logo-box">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2c-5.33 4.55-8 8.48-8 11.8 0 4.98 3.8 8.2 8 8.2s8-3.22 8-8.2c0-3.32-2.67-7.25-8-11.8z"/>
+                </svg>
+              </div>
+              <div>
+                <div class="pv-company">WaterTrack</div>
+                <div class="pv-receipt-lbl">Water Bill Receipt</div>
+              </div>
+            </div>
+
+            <div class="pv-rows">
+              <div class="pv-row"><span>Customer Name</span><strong id="pvName">—</strong></div>
+              <div class="pv-row"><span>Consumer ID</span><strong id="pvId">—</strong></div>
+              <div class="pv-row"><span>Water Usage</span><strong id="pvUsage">—</strong></div>
+              <div class="pv-row"><span>Rate / Liter</span><strong id="pvRate">—</strong></div>
+              <div class="pv-row"><span>Billing Date</span><strong id="pvDate">—</strong></div>
+            </div>
+
+            <div class="pv-divider"></div>
+            <div class="pv-total">
+              <span>Total Amount Due</span>
+              <strong id="pvTotal">₹ 0.00</strong>
+            </div>
+            <div class="pv-footer-note">Generated by WaterTrack • Smart Billing</div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div><!-- /app-body -->
+
+  <!-- ═══════ EDIT MODAL ═══════ -->
+  <div class="modal-overlay" id="editModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-labelledby="editModalTitle">
+      <div class="modal-hd">
+        <h3 id="editModalTitle">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
+            <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+          </svg>
+          Edit Bill
+        </h3>
+        <button class="modal-x" onclick="closeModal()" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-bd">
+        <form id="editForm" novalidate onsubmit="handleEditSubmit(event)">
+          <input type="hidden" id="editModalId" />
+          <div class="fg-row">
+            <div class="fg">
+              <label for="editName">Customer Name <span class="req">*</span></label>
+              <input type="text" id="editName" />
+              <span class="ferr" id="editErrName"></span>
+            </div>
+            <div class="fg">
+              <label for="editCustId">Consumer ID <span class="req">*</span></label>
+              <input type="text" id="editCustId" />
+              <span class="ferr" id="editErrId"></span>
+            </div>
+          </div>
+          <div class="fg-row">
+            <div class="fg">
+              <label for="editUsage">Usage (L) <span class="req">*</span></label>
+              <input type="number" id="editUsage" min="0" step="0.01" oninput="updateEditTotal()" />
+              <span class="ferr" id="editErrUsage"></span>
+            </div>
+            <div class="fg">
+              <label for="editRate">Rate (₹/L) <span class="req">*</span></label>
+              <input type="number" id="editRate" min="0" step="0.01" oninput="updateEditTotal()" />
+              <span class="ferr" id="editErrRate"></span>
+            </div>
+          </div>
+          <div class="fg-row">
+            <div class="fg">
+              <label for="editDate">Billing Date <span class="req">*</span></label>
+              <input type="date" id="editDate" />
+              <span class="ferr" id="editErrDate"></span>
+            </div>
+            <div class="fg">
+              <label>Calculated Total</label>
+              <div class="calc-total-box" id="editTotalDisplay">₹ 0.00</div>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-ft">
+        <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="document.getElementById('editForm').requestSubmit()">
+          Update Bill
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ DELETE MODAL ═══════ -->
+  <div class="modal-overlay" id="deleteModal" aria-hidden="true">
+    <div class="modal modal-sm" role="dialog">
+      <div class="modal-hd">
+        <h3>Delete Bill?</h3>
+        <button class="modal-x" onclick="closeModal('deleteModal')" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-bd">
+        <div class="del-body">
+          <div class="del-icon-wrap">🗑️</div>
+          <p>You are about to delete the bill for<br/>
+            <strong id="deleteCustomerName"></strong>.<br/>
+            This action <em>cannot</em> be undone.
+          </p>
+        </div>
+      </div>
+      <div class="modal-ft">
+        <button class="btn btn-ghost" onclick="closeModal('deleteModal')">Cancel</button>
+        <button class="btn btn-danger" onclick="confirmDelete()">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ TOAST ═══════ -->
+  <div class="toast-stack" id="toastStack"></div>
+
+  <!-- ═══════ PRINT TEMPLATE ═══════ -->
+  <div id="printTemplate" style="display:none;">
+    <div id="printContent"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
